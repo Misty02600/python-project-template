@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: {% raw %}ci-${{ github.workflow }}-${{ github.ref }}{% endraw %}
+  cancel-in-progress: true
+
+jobs:
+  ruff:
+    name: Ruff
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v8.3.2
+        with:
+          enable-cache: true
+{% if project_kind != 'application' %}
+          python-version: "3.11"
+{% endif %}
+          version: "0.11.29"{# renovate: datasource=github-releases depName=astral-sh/uv versioning=npm #}
+
+{% if project_kind == 'application' %}
+      - name: Install Python
+        run: uv python install
+
+{% endif %}
+      - name: Install Ruff
+        run: uv sync{% if project_kind == 'application' %} --locked{% endif %} --only-group lint
+
+      - name: Ruff check
+        run: uv run --no-sync ruff check --output-format=github .
+
+      - name: Ruff format check
+        run: uv run --no-sync ruff format --check .
+
+  basedpyright:
+    name: BasedPyright
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v8.3.2
+        with:
+          enable-cache: true
+{% if project_kind != 'application' %}
+          python-version: "3.11"
+{% endif %}
+          version: "0.11.29"{# renovate: datasource=github-releases depName=astral-sh/uv versioning=npm #}
+
+{% if project_kind == 'application' %}
+      - name: Install Python
+        run: uv python install
+
+{% endif %}
+      - name: Install type-check dependencies
+        run: uv sync{% if project_kind == 'application' %} --locked{% endif %} --no-dev --group type
+
+      - name: BasedPyright
+        run: uv run --no-sync basedpyright
+
+  test:
+{% if project_kind == 'application' %}
+    name: Test
+{% else %}
+    name: {% raw %}Test (Python ${{ matrix.python-version }}){% endraw %}
+{% endif %}
+    runs-on: ubuntu-latest
+{% if project_kind != 'application' %}
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+{% endif %}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v8.3.2
+        with:
+          enable-cache: true
+{% if project_kind != 'application' %}
+          python-version: {% raw %}${{ matrix.python-version }}{% endraw %}
+{% endif %}
+          version: "0.11.29"{# renovate: datasource=github-releases depName=astral-sh/uv versioning=npm #}
+
+{% if project_kind == 'application' %}
+      - name: Install Python
+        run: uv python install
+
+{% endif %}
+      - name: Install test dependencies
+        run: uv sync{% if project_kind == 'application' %} --locked{% endif %} --no-dev --group test
+
+      - name: pytest
+        run: uv run --no-sync pytest

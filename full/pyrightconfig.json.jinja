@@ -1,0 +1,8 @@
+{
+  "extends": "./pyright.base.json",
+{% if project_kind == 'application' %}
+  "pythonVersion": {{ python_version | tojson }}
+{% else %}
+  "pythonVersion": "3.11"
+{% endif %}
+}

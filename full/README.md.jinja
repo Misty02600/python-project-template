@@ -1,0 +1,97 @@
+# {{ repo_name }}
+
+## 开发
+
+```console
+uv sync --all-groups
+uv run pytest
+uv run ruff check .
+uv run basedpyright
+```
+
+Windows 下运行 Just recipes 需要 PowerShell 7.4 或更高版本，并通过 `pwsh` 命令调用；
+直接运行上述 uv 命令不受此要求影响。
+
+## 更新模板
+
+在干净的工作树中运行：
+
+```console
+just update-template
+```
+
+该命令让官方 Copier 从 answers 记录的来源按默认规则选择版本并合并模板更新，再调用 `just finish-template-update` 检查 diff 与
+冲突产物、刷新本地 lock，并运行 hooks、Ruff、BasedPyright 和 pytest。如果 Copier
+报告冲突，先解决冲突并删除所有 `.rej`，再运行 `just finish-template-update` 继续；
+不要重新启动要求干净工作树的 `just update-template`。默认更新会保留 answers 中已有的
+profile 和身份。Application 如需调整部署 Python 次版本，可以运行
+`copier update --skip-answered --data python_version=3.13`，再运行 `just finish-template-update`。
+模板更新不支持修改 `project_kind`、`repo_owner`、`repo_name` 或 `module_name` 等项目 profile
+与身份答案；这些变化应作为项目迁移单独处理。
+
+模板只提供新项目的初始依赖结构和兼容范围。项目生成后，例行依赖版本更新由本仓库自己的
+Renovate PEP 621 manager 维护；active Prek hook 和使用可读版本 tag 的 GitHub Action 也由本仓库
+Renovate 通过显式更新维护。Copier 只在模板配置兼容性确实要求时改变依赖结构、范围或自动化结构。仓库中的配置不会自行
+安装 Renovate App，首次维护前必须确认 Hosted Renovate 已实际启用。
+
+workflow 使用精确 uv 版本以固定 CI 工具环境。uv patch PR 通过必需检查后可以自动合并；
+minor/major PR 不自动合并，维护者必须协调相关 lock、build backend 与测试后再人工合并。
+
+{% if project_kind == 'application' %}
+Renovate 生成的 Copier 模板更新 PR 不会额外执行 `uv lock`。请在该 PR 分支运行
+`just finish-template-update`，并把发生变化的 `uv.lock` 随 PR 一起提交后再合并。
+
+{% endif %}
+{% if project_kind == 'cli' %}
+## 运行
+
+```console
+uv run {{ repo_name }}
+```
+
+{% endif %}
+## 发布
+
+待发布的源码通过 CI 后，在 `main` 分支运行：
+
+```console
+just bump
+```
+
+确认后，Commitizen 会创建版本提交和 annotated tag，Just 会将当前提交及其可达的 annotated tags
+整体原子推送到 `origin`，由版本 tag 触发远端 release workflow。
+
+Release 先在只有仓库只读权限的 job 中校验 tag、按本 profile 的 lock 策略安装依赖、重新运行 Ruff、
+BasedPyright 和 pytest，再构建一个 wheel 与一个 sdist，并检查归档数量、完整性与安全路径。通过检查的
+发行包和 release notes 作为同一份 artifact 传给后续最小权限 jobs；发布 job 不重新 checkout、构建或
+执行发行包。
+
+{% if project_kind == 'application' %}
+本项目是使用 Python {{ python_version }} 的部署型应用；`.python-version`、项目元数据
+和 BasedPyright 使用同一次版本。仓库提交 `uv.lock`，以固定开发、CI 和部署所使用
+的依赖集合。CI 使用独立的 Ruff、BasedPyright 和单版本 pytest jobs。tag 触发的
+workflow 会把检查后的 Python 发行包附加到 GitHub Release，但不会申请 PyPI OIDC 或发布 PyPI；
+这些附件不是通用部署产物，容器、云平台或进程部署方式仍由具体项目定义。
+{% elif project_kind == 'cli' %}
+本项目是通过 PyPI、`uvx`、pipx 或 pip 分发的命令行工具。仓库不提交
+`uv.lock`，本地 uv 命令按需生成的 lock 已被忽略；CI 每次根据 `pyproject.toml`
+解析维护依赖，并分别运行 Ruff、BasedPyright 和 Python 3.11–3.14 pytest。tag 触发的 workflow
+会先在无发布权限 job 中重新测试、构建并检查 wheel 与 sdist，再由相互隔离的 jobs 发布 PyPI
+并创建 GitHub Release。具体项目如需验证安装后的
+命令行为，应增加符合自身 CLI 协议的产物测试。
+
+首次发布前，请在 PyPI 为本仓库配置 GitHub Trusted Publisher：workflow 填写
+`release.yml`，environment 填写 `release`，并在 GitHub 使用同名 environment。PyPI job 只授予
+`id-token: write`，并要求 uv 使用 Trusted Publishing，不回退到静态上传凭据。
+{% else %}
+本项目是通过 PyPI 分发的第三方库。仓库不提交 `uv.lock`，本地 uv 命令
+按需生成的 lock 已被忽略；CI 每次根据 `pyproject.toml` 解析维护依赖，并分别运行
+Ruff、BasedPyright 和 Python 3.11–3.14 pytest。tag 触发的 workflow 会先在无发布权限 job 中
+重新测试、构建并检查 wheel 与 sdist，再由相互隔离的 jobs 发布 PyPI 并创建 GitHub Release。
+具体项目如需验证安装后的 import 或运行环境，
+应增加符合自身约束的产物测试。
+
+首次发布前，请在 PyPI 为本仓库配置 GitHub Trusted Publisher：workflow 填写
+`release.yml`，environment 填写 `release`，并在 GitHub 使用同名 environment。PyPI job 只授予
+`id-token: write`，并要求 uv 使用 Trusted Publishing，不回退到静态上传凭据。
+{% endif -%}

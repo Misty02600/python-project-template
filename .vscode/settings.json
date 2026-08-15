@@ -1,0 +1,10 @@
+{
+  "files.associations": {
+    "*.py.jinja": "python",
+    "*.toml.jinja": "toml",
+    "*.json.jinja": "json",
+    "*.md.jinja": "markdown",
+    "*.yml.jinja": "yaml",
+    "*.yaml.jinja": "yaml"
+  }
+}

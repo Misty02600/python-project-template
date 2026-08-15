@@ -1,0 +1,41 @@
+name: Template CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate template
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v8.3.2
+        with:
+          enable-cache: true
+          python-version: "3.11"
+          version: "0.11.29"
+
+      - name: Install dependencies
+        run: uv sync --all-groups --locked
+
+      - name: Ruff
+        run: |
+          uv run --no-sync ruff check --output-format=github .
+          uv run --no-sync ruff format --check .
+
+      - name: BasedPyright
+        run: uv run --no-sync basedpyright
+
+      - name: Render and update tests
+        run: uv run --no-sync pytest

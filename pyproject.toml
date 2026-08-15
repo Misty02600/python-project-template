@@ -1,0 +1,25 @@
+[project]
+name = "python-project-template"
+version = "0.1.0"
+description = "Copier template for Python applications, CLI tools, and libraries"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "basedpyright>=1.39.0,<2.0.0",
+  "copier>=9.17.0,<10.0.0",
+  "pytest>=9.0.0,<10.0.0",
+  "pyyaml>=6.0.0,<7.0.0",
+  "ruff>=0.15.0,<1.0.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+addopts = ["--import-mode=importlib", "--strict-markers", "--tb=short", "-ra"]
+markers = [
+  "integration: executes Copier, Git, Just, or generated-project toolchains",
+]
+testpaths = ["tests"]

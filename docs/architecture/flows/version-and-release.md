@@ -38,7 +38,7 @@
 1. Push 或 pull request 触发 CI。
 2. Application 从已提交 lock 同步依赖；CLI/library 分别在干净 job 中按声明范围重新解析。
    Ruff、BasedPyright 和 pytest 独立运行；待发布源码应已经通过这些检查。
-3. 维护者在 main 上运行 `just bump`，确认创建版本提交与 tag 并整体推送到 `origin`。
+3. 维护者在 main 上运行 `just bump`，直接创建版本提交与 tag 并整体推送到 `origin`。
 4. Commitizen 创建版本 commit 和 `v<version>` annotated tag。Application 的 `uv`
    provider 同时更新 `pyproject.toml` 与已提交的 `uv.lock`；CLI/library 的 `pep621`
    provider 只更新 `pyproject.toml`。
@@ -59,7 +59,7 @@
 ## 模板控制仓库发布
 
 1. 模板变更合并到 `main`，并通过根仓库完整测试。
-2. 维护者在根目录运行 `just bump`，确认创建模板版本提交和 tag 并整体推送；该入口只允许在 `main` 执行。
+2. 维护者在根目录运行 `just bump`，直接创建模板版本提交和 tag 并整体推送；该入口只允许在 `main` 执行。
 3. 根 `.cz.toml` 选择 Commitizen 的 `uv` version provider，同步更新根 `pyproject.toml` 与 `uv.lock`，再创建版本提交和 `vX.Y.Z` annotated tag。
 4. recipe 通过 `git push --atomic --follow-tags origin HEAD` 同时推送当前 `HEAD` 与可达的 annotated
    tags。

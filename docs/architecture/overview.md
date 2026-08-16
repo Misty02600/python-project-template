@@ -89,7 +89,7 @@ PEP 621 `project.description`、CLI 帮助描述或 GitHub 仓库描述；这些
   visibility；package 作者读取目标路径生效的 Git identity，缺失时在渲染前失败；
   该 recipe 在所有平台独立使用 pwsh 7.4+，不改变 Unix 上其他 recipes 的默认 shell；首次质量检查交给 CI；
 - 根 `.cz.toml` 使用 Commitizen 的 `uv` version provider，把现有根 `pyproject.toml` 和 `uv.lock`
-  中的版本作为模板版本来源。维护者在 `main` 上运行根 `just bump`；确认后通过 `uvx` 创建版本提交和
+  中的版本作为模板版本来源。维护者在 `main` 上运行根 `just bump`；随后通过 `uvx` 创建版本提交和
   stable `vX.Y.Z` annotated tag，并使用 `git push --atomic --follow-tags origin HEAD` 整体推送当前提交
   与可达 annotated tags。远端 tag 本身立即进入 Copier 选版，根 release
   先在只读 job 中校验 stable 名称、项目版本、tag object 与 main ancestry，再由独立 `contents: write`
@@ -101,7 +101,7 @@ PEP 621 `project.description`、CLI 帮助描述或 GitHub 仓库描述；这些
   Just 参数解析、PowerShell 导出和创建编排的 integration 测试只在工具可用的本地完整测试中运行；
 - 常规 Action 使用可读 major tag；setup-uv 使用上游存在的精确 semver tag。uv 工具固定到明确版本；uv
   资产校验沿用 setup-uv 的可选上游默认，仓库不额外维护 checksum；
-- 生成项目的 `just bump` 只允许 main；确认后复用 Commitizen 创建版本 commit 与 annotated tag，并
+- 生成项目的 `just bump` 只允许 main；命令复用 Commitizen 创建版本 commit 与 annotated tag，并
   整体原子推送 HEAD 与可达 annotated tags。Application 使用 `uv` provider 同步已提交 lock，
   CLI/library 使用 `pep621` provider 只更新项目元数据；
 - release 的只读 `validate` job 按相同 profile lock 策略重新运行 Ruff、BasedPyright、pytest，构建一个

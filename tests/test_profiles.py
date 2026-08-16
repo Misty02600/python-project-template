@@ -348,10 +348,7 @@ def assert_commitizen_release(project: Path, *, tracks_uv_lock: bool) -> None:
     justfile = (project / "justfile").read_text(encoding="utf-8")
     assert 'shell("git branch --show-current")' in justfile
     assert '== "main"' in justfile
-    assert (
-        '[confirm("确认在 main 上创建版本提交和 annotated tag，'
-        '并整体原子推送到 origin？")]' in justfile
-    )
+    assert "[confirm(" not in justfile
     assert '{{ assert(git != "") }}' in justfile
     assert "uv run cz bump --yes" in justfile
     assert "git push --atomic --follow-tags origin HEAD" in justfile

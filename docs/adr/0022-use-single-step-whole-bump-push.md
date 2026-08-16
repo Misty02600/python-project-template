@@ -18,7 +18,7 @@
 ## 最后决定
 
 1. 根模板和生成项目都只提供单步 `just bump`，不再提供 `push-release`。
-2. Just 在任何版本修改前显示一次明确确认，并且只允许在 `main` 分支运行。
+2. Just 不显示额外确认提示，并且只允许在 `main` 分支运行。
 3. Commitizen 创建版本提交与 annotated tag；随后使用
    `git push --atomic --follow-tags origin HEAD` 整体推送当前提交和可达的 annotated tags。
 4. 接受 `--follow-tags` 可能同时推送本地其他可达、远端尚不存在的 annotated tags；不动态查询本次
@@ -28,7 +28,7 @@
 
 ## 为什么这样选
 
-- 一个命令和一次确认与实际维护习惯一致，命令名称继续表达完整的版本发布意图。
+- 一个命令与实际维护习惯一致，命令名称继续表达完整的版本发布意图。
 - atomic push 保证 branch 与 tags 不会只更新一半。
 - 生成项目、根模板以及 NoneBot 模板采用相同的日常发布形状，减少模板间无收益差异。
 
@@ -40,7 +40,7 @@
 
 ## 带来的影响
 
-- `just bump` 确认后会立即修改本地版本、创建 commit/tag 并更新远端；不再提供内置中间检查点。
+- `just bump` 会立即修改本地版本、创建 commit/tag 并更新远端；不再提供内置中间检查点。
 - 本地遗留且可达的 annotated tags 可能一并推送；匹配 workflow 触发条件的 tag 会启动远端验证。
 - atomic push 失败时，本地版本提交和 tags 保留，远端 branch 与 tags 都不更新。
 
@@ -48,7 +48,7 @@
 
 - 实施情况：已落实。
 - 代码：根 [`justfile`](../../justfile) 与生成项目 [`full/justfile`](../../full/justfile)。
-- 测试：`tests/test_justfile.py` 与 `tests/test_profiles.py` 验证单步确认、main 门禁、整体 atomic push 和
+- 测试：`tests/test_justfile.py` 与 `tests/test_profiles.py` 验证无额外确认、main 门禁、整体 atomic push 和
   `push-release` 的移除。
 
 ## 替代关系

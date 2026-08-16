@@ -909,10 +909,7 @@ def test_justfiles_use_current_stable_syntax() -> None:
     assert 'uvx := require("uvx")' in root_recipe
     assert 'git := require("git")' in root_recipe
     assert 'gh := require("gh")' in root_recipe
-    assert (
-        '[confirm("确认在 main 上创建模板版本提交和 annotated tag，'
-        '并整体原子推送到 origin？")]' in root_recipe
-    )
+    assert "[confirm(" not in root_recipe
     assert 'shell("git branch --show-current") == "main"' in root_recipe
     assert 'error("bump 只能在 main 分支执行")' in root_recipe
     assert "git push --atomic --follow-tags origin HEAD" in root_recipe
@@ -922,10 +919,7 @@ def test_justfiles_use_current_stable_syntax() -> None:
     assert '[group("release")]' in generated_recipe
     assert "uv run prek update --cooldown-days 7" in generated_recipe
     assert "prek auto-update" not in generated_recipe
-    assert (
-        '[confirm("确认在 main 上创建版本提交和 annotated tag，'
-        '并整体原子推送到 origin？")]' in generated_recipe
-    )
+    assert "[confirm(" not in generated_recipe
     assert "git push --atomic --follow-tags origin HEAD" in generated_recipe
     assert "push-release:" not in generated_recipe
 

@@ -58,7 +58,7 @@ uv run {{ repo_name }}
 just bump
 ```
 
-确认后，Commitizen 会创建版本提交和 annotated tag，Just 会将当前提交及其可达的 annotated tags
+Commitizen 会创建版本提交和 annotated tag，Just 会将当前提交及其可达的 annotated tags
 整体原子推送到 `origin`，由版本 tag 触发远端 release workflow。
 
 Release 先在只有仓库只读权限的 job 中校验 tag、按本 profile 的 lock 策略安装依赖、重新运行 Ruff、

@@ -98,7 +98,7 @@ Just 和所需 PowerShell 时运行。模板控制仓库 CI 不安装 Just，因
 just bump
 ```
 
-根 `.cz.toml` 使用现有 uv 项目的版本作为模板版本。`just bump` 会先明确确认并验证当前分支是
+根 `.cz.toml` 使用现有 uv 项目的版本作为模板版本。`just bump` 会先验证当前分支是
 `main`，再通过 `uvx` 临时运行 Commitizen，同步更新根 `pyproject.toml` 与 `uv.lock`，创建版本提交和
 `vX.Y.Z` annotated tag，随后立即执行 `git push --atomic --follow-tags origin HEAD`，整体推送当前提交
 与可达 annotated tags。远端 tag 会进入 Copier 的版本选择，并在只读预检通过后由独立的最小

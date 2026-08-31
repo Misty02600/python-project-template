@@ -943,7 +943,7 @@ def test_generated_template_update_has_a_resumable_validation_phase() -> None:
         "git diff --cached --check",
         "'*.rej'",
         "uv lock",
-        "uv sync --locked --all-groups",
+        "uv sync --locked --all-groups --all-extras",
         "uv run --no-sync prek run --all-files",
         "uv run --no-sync ruff check .",
         "uv run --no-sync ruff format --check .",

@@ -94,7 +94,9 @@ PEP 621 `project.description`、CLI 帮助描述或 GitHub 仓库描述；这些
   与可达 annotated tags。远端 tag 本身立即进入 Copier 选版，根 release
   先在只读 job 中校验 stable 名称、项目版本、tag object 与 main ancestry，再由独立 `contents: write`
   job 创建 GitHub Release；公开 tag 永久保留且不得移动，错误内容使用更高 patch 修复；
-- 生成项目 CI 把 Ruff、BasedPyright、pytest 分成独立 jobs；
+- 生成项目 CI 把 Ruff、BasedPyright、pytest 分成独立 jobs；BasedPyright 默认只检查发行源码 `src`，
+  类型检查、模板更新收尾和 release 验证安装所有可共同安装的 extras。存在互斥 extras 的叶子项目必须
+  显式选择兼容组合或拆分检查；
 - 模板控制仓库 CI 通过 pytest 真实渲染三种完整 profile，并解析生成 workflow 的 YAML、验证 job 结构、
   权限和关键命令；不运行 actionlint 或 zizmor，也不维护额外 manifest 扫描链；
 - 模板控制仓库 CI 不安装 Just。静态 recipe 契约和不依赖 Just 的控制层测试继续作为远端门禁；实际验证
@@ -126,6 +128,9 @@ PEP 621 `project.description`、CLI 帮助描述或 GitHub 仓库描述；这些
   精确固定，并由根 Renovate 检测；minor/major PR 只负责提示，必须由维护者协调相关 lock、build
   backend 和测试后人工合并。完整边界见 [ADR-0013](../adr/0013-coordinate-uv-minor-upgrades.md) 和
   [ADR-0025](../adr/0025-remove-uv-required-version-gate.md)。
+
+生成项目的默认类型检查范围与 optional dependency 安装边界见
+[ADR-0027](../adr/0027-type-check-source-with-compatible-extras.md)。
 
 Copier 默认选版边界见 [ADR-0016](../adr/0016-use-copier-default-version-selection.md)。
 单步 bump 与远端发布入口见 [ADR-0022](../adr/0022-use-single-step-whole-bump-push.md)，最小权限

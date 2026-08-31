@@ -315,7 +315,7 @@ def assert_ci_workflow(project: Path, *, application: bool) -> None:
     assert "cancel-in-progress: true" in workflow
     locked = "--locked " if application else ""
     assert f"uv sync {locked}--only-group lint" in workflow
-    assert f"uv sync {locked}--no-dev --group type" in workflow
+    assert f"uv sync {locked}--no-dev --group type --all-extras" in workflow
     assert f"uv sync {locked}--no-dev --group test" in workflow
     assert_action_refs(workflow, "actions/checkout", count=3)
     assert workflow.count("persist-credentials: false") == 3
@@ -412,7 +412,9 @@ def assert_release_workflow(
     assert ('python-version: "3.11"' in workflow) is publishes_to_pypi
     assert ("run: uv python install" in workflow) is (not publishes_to_pypi)
     expected_sync = (
-        "uv sync --all-groups" if publishes_to_pypi else "uv sync --locked --all-groups"
+        "uv sync --all-groups --all-extras"
+        if publishes_to_pypi
+        else "uv sync --locked --all-groups --all-extras"
     )
     assert expected_sync in workflow
     if publishes_to_pypi:

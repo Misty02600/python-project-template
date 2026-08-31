@@ -32,3 +32,4 @@ ADR 只记录已经确认、会长期约束模板结构的决策。当前系统�
 | [ADR-0024](0024-use-readable-action-tags-without-workflow-scanners.md) | 已采纳 | Action 使用可读版本 tag，CI 不运行 actionlint/zizmor |
 | [ADR-0025](0025-remove-uv-required-version-gate.md) | 已采纳 | 项目元数据不限制 uv 运行版本，保留 workflow 精确 pin 与 Renovate 分流 |
 | [ADR-0026](0026-validate-distributions-without-twine.md) | 已采纳 | 发行前保留构建和归档检查，不额外运行 Twine metadata 检查 |
+| [ADR-0027](0027-type-check-source-with-compatible-extras.md) | 已采纳 | 默认类型检查发行源码，并安装所有可共同安装的 extras |

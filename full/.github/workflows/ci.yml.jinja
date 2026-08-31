@@ -69,7 +69,7 @@ jobs:
 
 {% endif %}
       - name: Install type-check dependencies
-        run: uv sync{% if project_kind == 'application' %} --locked{% endif %} --no-dev --group type
+        run: uv sync{% if project_kind == 'application' %} --locked{% endif %} --no-dev --group type --all-extras
 
       - name: BasedPyright
         run: uv run --no-sync basedpyright

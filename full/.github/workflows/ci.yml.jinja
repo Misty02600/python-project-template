@@ -30,7 +30,7 @@ jobs:
 {% if project_kind != 'application' %}
           python-version: "3.11"
 {% endif %}
-          version: "0.11.29"{# renovate: datasource=github-releases depName=astral-sh/uv versioning=npm #}
+          version: "0.11.33"{# renovate: datasource=github-releases depName=astral-sh/uv versioning=npm #}
 
 {% if project_kind == 'application' %}
       - name: Install Python
@@ -61,7 +61,7 @@ jobs:
 {% if project_kind != 'application' %}
           python-version: "3.11"
 {% endif %}
-          version: "0.11.29"{# renovate: datasource=github-releases depName=astral-sh/uv versioning=npm #}
+          version: "0.11.33"{# renovate: datasource=github-releases depName=astral-sh/uv versioning=npm #}
 
 {% if project_kind == 'application' %}
       - name: Install Python
@@ -100,7 +100,7 @@ jobs:
 {% if project_kind != 'application' %}
           python-version: {% raw %}${{ matrix.python-version }}{% endraw %}
 {% endif %}
-          version: "0.11.29"{# renovate: datasource=github-releases depName=astral-sh/uv versioning=npm #}
+          version: "0.11.33"{# renovate: datasource=github-releases depName=astral-sh/uv versioning=npm #}
 
 {% if project_kind == 'application' %}
       - name: Install Python

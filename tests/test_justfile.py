@@ -123,7 +123,7 @@ if tool == "gh" and arguments == ["api", "user", "--jq", ".login"]:
         raise SystemExit(1)
     print(login)
 if tool == "uvx":
-    target.mkdir()
+    target.mkdir(exist_ok=True)
 """,
         encoding="utf-8",
     )
@@ -208,7 +208,14 @@ def test_new_creates_requested_project(
         "origin",
         "--push",
     ]
+    init_index = next(
+        i
+        for i, call in enumerate(calls)
+        if call["tool"] == "git"
+        and call["arguments"] == ["-C", target, "init", "-b", "main"]
+    )
     copy_index = next(i for i, call in enumerate(calls) if call["tool"] == "uvx")
+    assert init_index < copy_index
     copy_call = calls[copy_index]["arguments"]
     assert copy_call[-2:] == [NORMALIZED_TEMPLATE_SOURCE, target]
     assert {
@@ -222,7 +229,6 @@ def test_new_creates_requested_project(
     assert after_copy == (
         [["lock", "--project", target]] if kind == "application" else []
     ) + [
-        ["-C", target, "init", "-b", "main"],
         ["-C", target, "add", "."],
         ["-C", target, "commit", "-m", "chore: initialize repository"],
     ]

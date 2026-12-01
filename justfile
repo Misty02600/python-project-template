@@ -61,10 +61,16 @@ new $name $visibility="public" $kind="cli" $python_version="3.11" $module="" $ow
         $source
     }
     if ([string]::IsNullOrWhiteSpace($repo_owner)) { $repo_owner = & { $PSNativeCommandUseErrorActionPreference = $false; $login = [string](gh api user --jq ".login"); $login_status = $LASTEXITCODE; if ($login_status -ne 0 -or [string]::IsNullOrWhiteSpace($login)) { throw "无法从 GitHub CLI 读取当前登录账号；请先运行 gh auth login，或通过 --owner 指定仓库所有者。" }; $login.Trim() }; if ($repo_owner -notmatch '^(?=.{1,39}$)[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$') { throw "GitHub 仓库所有者必须使用 1 到 39 位字母、数字或单个横杠，且横杠不能位于开头、结尾或连续出现。" } }
-    $author_name, $author_email = & { $PSNativeCommandUseErrorActionPreference = $false; $git_directory = Join-Path -Path $target -ChildPath ".git"; $name = [string](git --git-dir $git_directory config --get user.name); $name_status = $LASTEXITCODE; if ($name_status -ne 0 -or [string]::IsNullOrWhiteSpace($name)) { throw "目标路径未配置 Git user.name：$target" }; $email = [string](git --git-dir $git_directory config --get user.email); $email_status = $LASTEXITCODE; if ($email_status -ne 0 -or [string]::IsNullOrWhiteSpace($email)) { throw "目标路径未配置 Git user.email：$target" }; $name.Trim(); $email.Trim() }
+    New-Item -ItemType Directory -Path $target | Out-Null
+    $author_name, $author_email = try {
+        git -C $target init -b main
+        & { $PSNativeCommandUseErrorActionPreference = $false; $name = [string](git -C $target config --get user.name); $name_status = $LASTEXITCODE; if ($name_status -ne 0 -or [string]::IsNullOrWhiteSpace($name)) { throw "目标路径未配置 Git user.name：$target" }; $email = [string](git -C $target config --get user.email); $email_status = $LASTEXITCODE; if ($email_status -ne 0 -or [string]::IsNullOrWhiteSpace($email)) { throw "目标路径未配置 Git user.email：$target" }; $name.Trim(); $email.Trim() }
+    } catch {
+        Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue
+        throw
+    }
     uvx --from "copier>=9.17,<10" copier copy --defaults --data ("project_kind=" + $env:kind) --data ("python_version=" + $env:python_version) --data ("repo_owner=" + $repo_owner) --data ("repo_name=" + $env:name) --data ("module_name=" + $module_name) --data ("author_name=" + $author_name) --data ("author_email=" + $author_email) $template_source $target
     if ($env:kind -eq "application") { uv lock --project $target }
-    git -C (Join-Path -Path (Resolve-Path -LiteralPath $env:parent) -ChildPath $env:name) init -b main
     git -C (Join-Path -Path (Resolve-Path -LiteralPath $env:parent) -ChildPath $env:name) add .
     git -C (Join-Path -Path (Resolve-Path -LiteralPath $env:parent) -ChildPath $env:name) commit -m "chore: initialize repository"
     gh repo create ($repo_owner + "/" + $env:name) ("--" + $env:visibility) --source (Join-Path -Path (Resolve-Path -LiteralPath $env:parent) -ChildPath $env:name) --remote origin --push

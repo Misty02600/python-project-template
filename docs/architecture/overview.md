@@ -119,8 +119,8 @@ PEP 621 `project.description`、CLI 帮助描述或 GitHub 仓库描述；这些
   `just update-template` 按 Copier 默认规则选择远端版本，冲突解决或接手 Renovate PR 后用 `just finish-template-update`
   完成 lock 与质量检查，再合并。依赖版本所有权见
   [ADR-0009](../adr/0009-leaf-owned-dependency-updates.md)；
-- 模板源码中的 hook `rev` 与 Action `uses` ref 是初始 seed，不由根 Renovate 例行追新；成为
-  最终项目 active 配置后，由该项目 Renovate 持续维护具体版本。根仓库真正执行的 workflows
+- 模板源码中的 pre-commit hook `rev` 由根 Renovate 维护（`minor`/`patch` 自动合并）；Action `uses` ref
+  作为初始 seed，成为最终项目 active 配置后，由该项目 Renovate 持续维护具体版本。根仓库真正执行的 workflows
   仍由根 Renovate 维护，模板仍拥有 steps、permissions、inputs 和 hook args 等结构。详细 actor scope 见
   [ADR-0012](../adr/0012-leaf-owned-hook-and-action-versions.md)；
 - uv patch 与 minor/major 分流：patch PR 在完整 CI 通过后通过 rebase 自动合并，不产生额外 merge

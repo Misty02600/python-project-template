@@ -65,8 +65,10 @@ def test_upgrade_preserves_consumer_files_and_refreshes_lock(
                 encoding="utf-8",
             )
         else:
-            readme.write_text("User documentation\n", encoding="utf-8")
-        (package / "__init__.py").write_text('"""Public API."""\n', encoding="utf-8")
+            readme.write_text("User documentation\n", encoding="utf-8", newline="\n")
+        (package / "__init__.py").write_text(
+            '"""Public API."""\n', encoding="utf-8", newline="\n"
+        )
         (project / "tests/test_package.py").rename(
             project / "tests/test_installation.py"
         )

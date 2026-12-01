@@ -13,7 +13,7 @@
 - 模板控制仓库提交根 `uv.lock`，固定自身测试和质量工具环境。
 - Application 提交生成项目自己的 lock。新建项目由根 `just new` 生成；接受模板更新时，
   维护者用 `just update-template` 让官方 Copier 从 answers 记录的来源按默认规则选择版本；正常更新会继续调用
-  `just finish-template-update` 完成冲突门禁、`uv lock` 和质量检查。Copier 冲突解决后或接手
+  `just finish-template-update` 检查冲突文件，通过 `uv sync --all-groups --all-extras` 刷新 lock，再运行质量检查。Copier 冲突解决后或接手
   Renovate PR 时，也直接从后一条 recipe 继续。CI 使用 `--locked`，只验证声明与 lock 一致，
   不写回分支。
 - CLI/library 不提交 lock，`.gitignore` 忽略 uv 在本地同步时自动生成的文件。每个 CI job
@@ -49,8 +49,7 @@
 7. Release 的 `validate` job 只有 `contents: read`：校验 tag 文本与项目版本一致、tag 是 annotated
    object 且 tagged commit 位于 `origin/main`，再按 Application locked / CLI-library fresh resolve
    同步依赖，重新执行 Ruff、BasedPyright 与 pytest。
-8. `validate` 构建 wheel 与 sdist，确认发行目录恰好包含各一个包，检查 wheel 压缩成员完整性以及
-   sdist 非空且没有绝对路径或 `..` 逃逸路径，生成 release notes，并上传同一份短期 artifact。
+8. `validate` 构建 wheel 与 sdist，确认发行目录仅包含各一个包，生成 release notes，并上传同一份短期 artifact。
 9. CLI/library 的 `publish-pypi` 下载 artifact，在 `release` environment 中只持有 `id-token: write`，
    通过强制 Trusted Publishing 的 uv 命令发布 PyPI。Application 没有该 job。
 10. `github-release` 下载同一 artifact，只持有 `contents: write`。CLI/library 等待 PyPI 成功；
@@ -88,8 +87,7 @@ Commitizen 成功而后续 atomic push 失败时，本地版本 commit 和 tag �
 的 PyPI 成功而 GitHub Release 失败时，重跑后一个 job 即可继续使用同一 artifact；一旦任一外部发布
 开始，PyPI、GitHub Release 与 Git refs 仍无法组成一个原子事务，失败需要按已有远端状态恢复。
 
-Release 不恢复 uv cache，也不提供通用安装后 smoke test；它以构建成功、产物数量、归档完整性和安全路径
-检查作为共享底线，具体项目再按自身 import、CLI 或服务契约增加执行测试。分 job 权限与 artifact 边界见
+Release 不恢复 uv cache，也不提供通用安装后 smoke test；它以构建成功、产物类型和数量检查作为共享底线，具体项目再按自身 import、CLI 或服务契约增加执行测试。分 job 权限与 artifact 边界见
 [ADR-0020](../../adr/0020-stage-least-privilege-release-jobs.md)，不再额外运行 Twine 的理由见
 [ADR-0026](../../adr/0026-validate-distributions-without-twine.md)。
 

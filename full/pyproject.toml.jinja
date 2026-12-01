@@ -52,6 +52,10 @@ type = [
   "basedpyright>=1.39.0,<2.0.0",
 ]
 
+[tool.pytest.ini_options]
+addopts = ["--import-mode=importlib", "--strict-markers", "--tb=short", "-ra"]
+testpaths = ["tests"]
+
 [tool.commitizen]
 name = "cz_conventional_commits"
 {% if project_kind == 'application' %}

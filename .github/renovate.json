@@ -4,6 +4,9 @@
   "automergeType": "pr",
   "automergeStrategy": "rebase",
   "platformAutomerge": false,
+  "pre-commit": {
+    "enabled": true
+  },
   "customManagers": [
     {
       "customType": "regex",
@@ -17,6 +20,12 @@
     }
   ],
   "packageRules": [
+    {
+      "description": "Automerge pre-commit hook minor and patch updates after required checks pass",
+      "matchManagers": ["pre-commit"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
     {
       "description": "Keep Python runtime updates coordinated across project files",
       "matchPackageNames": ["python"],

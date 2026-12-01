@@ -1,5 +1,7 @@
 {
-  "extends": "./pyright.base.json",
+  "include": ["src"],
+  "pythonPlatform": "All",
+  "typeCheckingMode": "standard",
 {% if project_kind == 'application' %}
   "pythonVersion": {{ python_version | tojson }}
 {% else %}

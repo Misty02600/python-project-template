@@ -2,6 +2,11 @@ _min_copier_version: "9.17.0"
 _subdirectory: full
 _answers_file: .copier-answers.yml
 _exclude:
+  - "{% if _copier_operation == 'update' %}/README.md{% endif %}"
+  - "{% if _copier_operation == 'update' %}/src/{{ module_name }}/__init__.py{% endif %}"
+  - "{% if _copier_operation == 'update' %}/src/{{ module_name }}/__main__.py{% endif %}"
+  - "{% if _copier_operation == 'update' %}/src/{{ module_name }}/cli.py{% endif %}"
+  - "{% if _copier_operation == 'update' %}/tests/test_package.py{% endif %}"
   - "{% if project_kind != 'cli' %}src/**/cli.py{% else %}__copier_never_exclude__{% endif %}"
   - "{% if project_kind != 'cli' %}src/**/__main__.py{% else %}__copier_never_exclude__{% endif %}"
   - "{% if project_kind != 'library' %}src/**/py.typed{% else %}__copier_never_exclude__{% endif %}"
@@ -29,7 +34,7 @@ python_version:
   default: "3.11"
   when: "{{ project_kind == 'application' }}"
   validator: >-
-    {% if project_kind == 'application' and not (python_version | regex_search('^3\.(?:1[1-9]|[2-9][0-9])$')) %}
+    {% if project_kind == 'application' and not (python_version | regex_search('^3\\.(?:1[1-9]|[2-9][0-9])$')) %}
     使用 3.11 或更高的 CPython 3 次版本，例如 3.13。
     {% endif %}
 
@@ -70,7 +75,7 @@ author_name:
   type: str
   help: 作者名
   validator: >-
-    {% if not (author_name | regex_search('\S')) %}
+    {% if not (author_name | regex_search('\\S')) %}
     作者名不能为空。
     {% endif %}
 
@@ -78,7 +83,7 @@ author_email:
   type: str
   help: 作者邮箱
   validator: >-
-    {% if not (author_email | regex_search('^[^\s@]+@[^\s@]+$')) %}
+    {% if not (author_email | regex_search('^[^\\s@]+@[^\\s@]+$')) %}
     使用包含单个 @ 且不含空白的邮箱地址。
     {% endif %}
 

@@ -4,3 +4,4 @@ version_provider = "uv"
 version_scheme = "pep440"
 tag_format = "v$version"
 annotated_tag = true
+major_version_zero = true

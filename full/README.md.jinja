@@ -9,6 +9,8 @@ uv run ruff check .
 uv run basedpyright
 ```
 
+从工作分支运行 `just pr` 可以向 `main` 创建 PR 并在浏览器中打开。
+
 Windows 下运行 Just recipes 需要 PowerShell 7.4 或更高版本，并通过 `pwsh` 命令调用；
 直接运行上述 uv 命令不受此要求影响。
 
@@ -21,11 +23,12 @@ just update-template
 ```
 
 该命令让官方 Copier 从 answers 记录的来源按默认规则选择版本并合并模板更新，再调用 `just finish-template-update` 检查 diff 与
-冲突产物、刷新本地 lock，并运行 hooks、Ruff、BasedPyright 和 pytest。如果 Copier
+冲突产物，同步依赖并刷新本地 lock，然后运行 Ruff、BasedPyright 和 pytest。如果 Copier
 报告冲突，先解决冲突并删除所有 `.rej`，再运行 `just finish-template-update` 继续；
 不要重新启动要求干净工作树的 `just update-template`。默认更新会保留 answers 中已有的
 profile 和身份。Application 如需调整部署 Python 次版本，可以运行
 `copier update --skip-answered --data python_version=3.13`，再运行 `just finish-template-update`。
+README、包初始化文件、CLI 入口和示例测试交由本项目维护，可以修改、移动或删除。
 模板更新不支持修改 `project_kind`、`repo_owner`、`repo_name` 或 `module_name` 等项目 profile
 与身份答案；这些变化应作为项目迁移单独处理。
 
@@ -62,7 +65,7 @@ Commitizen 会创建版本提交和 annotated tag，Just 会将当前提交及�
 整体原子推送到 `origin`，由版本 tag 触发远端 release workflow。
 
 Release 先在只有仓库只读权限的 job 中校验 tag、按本 profile 的 lock 策略安装依赖、重新运行 Ruff、
-BasedPyright 和 pytest，再构建一个 wheel 与一个 sdist，并检查归档数量、完整性与安全路径。通过检查的
+BasedPyright 和 pytest，再构建一个 wheel 与一个 sdist，并确认发行目录只有这两个文件。通过检查的
 发行包和 release notes 作为同一份 artifact 传给后续最小权限 jobs；发布 job 不重新 checkout、构建或
 执行发行包。
 

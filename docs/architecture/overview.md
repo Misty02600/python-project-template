@@ -46,7 +46,8 @@ python-project-template/
 本仓库是一个完整模板来源，每个生成文件只有一个模板所有者。
 
 - `full/` 拥有项目元数据、README、源码、测试、开发工具、CI、release 与 Renovate 配置；
-- Ruff/BasedPyright 的 base 与 leaf 配置都属于同一个完整项目输出，不构成跨模板共享接口；
+- 生成项目在 `ruff.toml` 和 `pyrightconfig.json` 中分别配置 Ruff 和 BasedPyright，pytest 配置位于 `pyproject.toml`。
+- README、包初始化文件、CLI 入口和示例测试由下游接手维护。Copier 在更新时排除这些路径；
 - 生成项目只提交标准 `.copier-answers.yml`；`just update-template` 让 Copier 从该来源按默认规则选择
   更新版本；
 - 默认 update 保留已经保存的 answers，不重新询问路由和 profile；不支持通过模板更新修改
@@ -99,7 +100,7 @@ PEP 621 `project.description`、CLI 帮助描述或 GitHub 仓库描述；这些
   显式选择兼容组合或拆分检查；
 - 模板控制仓库 CI 通过 pytest 真实渲染三种完整 profile，并解析生成 workflow 的 YAML、验证 job 结构、
   权限和关键命令；不运行 actionlint 或 zizmor，也不维护额外 manifest 扫描链；
-- 模板控制仓库 CI 不安装 Just。静态 recipe 契约和不依赖 Just 的控制层测试继续作为远端门禁；实际验证
+- 模板控制仓库 CI 不安装 Just。CI 运行渲染、构建和升级测试；实际验证
   Just 参数解析、PowerShell 导出和创建编排的 integration 测试只在工具可用的本地完整测试中运行；
 - 常规 Action 使用可读 major tag；setup-uv 使用上游存在的精确 semver tag。uv 工具固定到明确版本；uv
   资产校验沿用 setup-uv 的可选上游默认，仓库不额外维护 checksum；
@@ -107,7 +108,7 @@ PEP 621 `project.description`、CLI 帮助描述或 GitHub 仓库描述；这些
   整体原子推送 HEAD 与可达 annotated tags。Application 使用 `uv` provider 同步已提交 lock，
   CLI/library 使用 `pep621` provider 只更新项目元数据；
 - release 的只读 `validate` job 按相同 profile lock 策略重新运行 Ruff、BasedPyright、pytest，构建一个
-  wheel 与一个 sdist，检查归档数量、完整性与安全路径，再通过 artifact 传递结果。CLI/library 后续在 `release` environment
+  wheel 与一个 sdist，确认发行目录只有这两个文件，再通过 artifact 传递结果。CLI/library 后续在 `release` environment
   中只用 `id-token: write` 执行 PyPI Trusted Publishing；GitHub Release 由独立且只有 `contents: write`
   的 job 创建。Application 跳过 PyPI，但会把检查后的 Python 发行包附加到 GitHub Release；
 - 每个生成仓库的 Hosted Renovate 持续维护自己的第三方依赖；模板控制仓库只提供初始依赖结构和

@@ -14,6 +14,8 @@
 
 三种类型都采用可安装的 `src/<module>/` 布局，并预置 uv、Ruff、BasedPyright、pytest、Prek、Commitizen、GitHub Actions 和 Renovate。
 
+生成项目在 `ruff.toml` 和 `pyrightconfig.json` 中分别配置 Ruff 和 BasedPyright，pytest 配置位于 `pyproject.toml`。
+
 ## 快速开始
 
 使用 `just new` 前需要安装：
@@ -54,6 +56,7 @@ uvx --from "copier>=9.17,<10" copier copy --data project_kind=library https://gi
 | `just lint`   | 检查 lint 与格式                 |
 | `just check`  | 运行静态类型检查                 |
 | `just test`   | 运行测试                         |
+| `just pr`     | 从当前工作分支向 main 创建 PR 并在浏览器中打开 |
 | `just hooks`  | 安装提交 hooks                   |
 | `just bump`   | 创建版本提交和 annotated tag，并立即整体原子推送到 `origin` |
 
@@ -68,6 +71,8 @@ just update-template
 ```console
 uvx --from "copier>=9.17,<10" copier update --skip-answered --data python_version=3.13
 ```
+
+README、包初始化文件、CLI 入口和示例测试只在创建项目时生成。项目可以修改、移动或删除这些文件，后续模板更新会保留这些改动。重命名 README 或 CLI 模块时，需要同步调整 `pyproject.toml` 中的 `readme` 或 `[project.scripts]`。
 
 模板更新不支持修改 `project_kind`、`repo_owner`、`repo_name` 或 `module_name` 等项目 profile
 与身份答案；需要改变这些内容时，按项目迁移处理，而不是把它们作为普通 Copier update。
@@ -105,7 +110,7 @@ just bump
 `contents: write` job 创建 GitHub Release；已经公开的 tag 不应移动。
 
 根与生成项目的常规 GitHub Actions 使用可读 major tag，`setup-uv` 使用上游发布的精确 semver tag。
-生成项目在无发布权限的 job 中重新执行质量检查和构建，确认 wheel 与 sdist 的数量及归档完整性，再通过
+生成项目在无发布权限的 job 中重新执行质量检查和构建，确认发行目录只有一个 wheel 和一个 sdist，再通过
 artifact 把同一份产物交给后续 jobs；只有 CLI/library 会在 `release` environment 中申请 PyPI OIDC，
 Application 不发布 PyPI。
 
